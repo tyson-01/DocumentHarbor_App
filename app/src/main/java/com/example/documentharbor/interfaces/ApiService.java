@@ -19,6 +19,7 @@ public interface ApiService {
     @POST("/uploadImage")
     Call<Void> uploadImage(
             @Part("photoName") RequestBody photoName,
+            @Part("uniqueId") RequestBody uniqueId,
             @Part MultipartBody.Part file
             );
 

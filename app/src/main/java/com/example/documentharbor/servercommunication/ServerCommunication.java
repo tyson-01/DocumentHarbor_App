@@ -54,16 +54,17 @@ public class ServerCommunication {
         }
     }
 
-    public void uploadFile(String photoName, byte[] photoData, ImageUploadCallback callback) {
+    public void uploadFile(String photoName, String id, byte[] photoData, ImageUploadCallback callback) {
         AppController.getInstance().getLogger().log(photoName);
         AppController.getInstance().getLogger().log("ServerCommunication:uploadFile", "Attempting to POST /uploadImage");
 
         RequestBody nameRequestBody = RequestBody.create(MediaType.parse("text/plain"), photoName);
+        RequestBody uniqueIdRequestBody = RequestBody.create(MediaType.parse("text/plain"), id);
         RequestBody fileRequestBody = RequestBody.create(MediaType.parse("image/*"), photoData);
 
         MultipartBody.Part filePart = MultipartBody.Part.createFormData("file", "photo.jpg", fileRequestBody);
 
-        Call<Void> call = apiService.uploadImage(nameRequestBody, filePart);
+        Call<Void> call = apiService.uploadImage(nameRequestBody, uniqueIdRequestBody, filePart);
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
@@ -86,12 +87,13 @@ public class ServerCommunication {
 
 
 
-    public void sendEndSignal(String identifier, ProcessingMethod processingMethod, EndSignalCallback callback) {
+    public void sendEndSignal(String identifier, String id, ProcessingMethod processingMethod, EndSignalCallback callback) {
         AppController.getInstance().getLogger().log("ServerCommunication:sendEndSignal", "Attempting to POST /sendEndSignal");
 
         JSONObject jsonData = new JSONObject();
         try {
             jsonData.put("identifier", identifier);
+            jsonData.put("uniqueId", id);
             jsonData.put("processingMethod", processingMethod.toString());
         } catch (JSONException e) {
             AppController.getInstance().getLogger().log("ServerCommunication:sendEndSignal", "Exception triggered: " + e.getMessage(), e);
