@@ -21,6 +21,7 @@ import com.example.documentharbor.enums.ProcessingMethod;
 import com.example.documentharbor.filestructure.FolderStructure;
 import com.example.documentharbor.interfaces.OnSubFolderClickedListener;
 import com.example.documentharbor.ui.PhotoSessionActivity;
+import com.example.documentharbor.ui.SystemBarInsets;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -36,6 +37,7 @@ public class FolderExplorerActivity extends AppCompatActivity implements OnSubFo
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_folder_explorer);
+        SystemBarInsets.apply(this);
 
         setupUIReferences();
         initializeFolderStructure();

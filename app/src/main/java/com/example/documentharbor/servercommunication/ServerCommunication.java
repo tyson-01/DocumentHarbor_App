@@ -58,9 +58,9 @@ public class ServerCommunication {
         AppController.getInstance().getLogger().log(photoName);
         AppController.getInstance().getLogger().log("ServerCommunication:uploadFile", "Attempting to POST /uploadImage");
 
-        RequestBody nameRequestBody = RequestBody.create(MediaType.parse("text/plain"), photoName);
-        RequestBody uniqueIdRequestBody = RequestBody.create(MediaType.parse("text/plain"), id);
-        RequestBody fileRequestBody = RequestBody.create(MediaType.parse("image/*"), photoData);
+        RequestBody nameRequestBody = RequestBody.create(photoName, MediaType.parse("text/plain"));
+        RequestBody uniqueIdRequestBody = RequestBody.create(id, MediaType.parse("text/plain"));
+        RequestBody fileRequestBody = RequestBody.create(photoData, MediaType.parse("image/*"));
 
         MultipartBody.Part filePart = MultipartBody.Part.createFormData("file", "photo.jpg", fileRequestBody);
 
@@ -99,7 +99,7 @@ public class ServerCommunication {
             AppController.getInstance().getLogger().log("ServerCommunication:sendEndSignal", "Exception triggered: " + e.getMessage(), e);
         }
         AppController.getInstance().getLogger().log("ServerCommunication:sendEndSignal", "Request Data: " + jsonData.toString());
-        RequestBody requestBody  = RequestBody.create(MediaType.parse("application/json"), jsonData.toString());
+        RequestBody requestBody  = RequestBody.create(jsonData.toString(), MediaType.parse("application/json"));
 
         Call<Void> call = apiService.sendEndSignal(requestBody);
         call.enqueue(new Callback<Void>() {

@@ -3,13 +3,15 @@ package com.example.documentharbor.ui;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.documentharbor.R;
@@ -17,20 +19,35 @@ import com.example.documentharbor.controller.AppController;
 import com.example.documentharbor.ui.folderexplorer.FolderExplorerActivity;
 
 public class InitiateSessionActivity extends AppCompatActivity {
-    private static final int REQUEST_CODE_PERMISSIONS = 1001;
-    private static final String[] REQUIRED_PERMISSIONS = new String[] {
-            "android.permission.CAMERA",
-            "android.permission.INTERNET"
-    };
+    // ACCESS_LOCAL_NETWORK only exists from API 37
+    private static final String[] REQUIRED_PERMISSIONS = Build.VERSION.SDK_INT >= 37
+            ? new String[] {
+                    "android.permission.CAMERA",
+                    "android.permission.INTERNET",
+                    "android.permission.ACCESS_LOCAL_NETWORK"
+            }
+            : new String[] {
+                    "android.permission.CAMERA",
+                    "android.permission.INTERNET"
+            };
 
+
+    private final ActivityResultLauncher<String[]> permissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), results -> {
+                if (!allPermissionsGranted()) {
+                    AppController.getInstance().getLogger().log("InitiateSessionActivity", "User refused permissions");
+                    Toast.makeText(this, "Permissions Required, Goodbye", Toast.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_initiate_session);
+        SystemBarInsets.apply(this);
 
         if (!allPermissionsGranted()) {
-            ActivityCompat.requestPermissions(this, REQUIRED_PERMISSIONS, REQUEST_CODE_PERMISSIONS);
+            permissionLauncher.launch(REQUIRED_PERMISSIONS);
         }
     }
 
@@ -40,9 +57,6 @@ public class InitiateSessionActivity extends AppCompatActivity {
 
         if (allPermissionsGranted()) {
             new UpdateFolderStructureTask().execute();
-        } else {
-            AppController.getInstance().getLogger().log("InitiateSessionActivity", "User refused permissions");
-            Toast.makeText(this, "Permissions Required, Goodbye", Toast.LENGTH_LONG).show();
         }
     }
 

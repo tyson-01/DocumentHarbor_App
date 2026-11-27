@@ -36,6 +36,7 @@ public class PhotoSessionActivity extends AppCompatActivity implements ImageUplo
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_photo_session);
+        SystemBarInsets.apply(this);
 
         previewView = findViewById(R.id.previewView);
         cameraProviderFuture = ProcessCameraProvider.getInstance(this);
